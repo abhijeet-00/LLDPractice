@@ -1,0 +1,305 @@
+Java notes
+JVM is responsible for -
+All the class files are loaded into JVM memory area by Class Loader Sub System.
+These files are then picked by execution engine which executes the instructions.
+Java Native Interface (JNI) - interacts with execution engine to provide information 
+Regarding the native methods (methods which are implemented in Other languages 
+And used in Java programs via some libraries)
+
+Class Loader Sub System - responsible for 3 things loading, linking and …. 
+
+Loading - loads the .class files from Hard Disk to JVM memory
+Called as Method area. After this loading JVM immediately creates an Object of Type Class for this loaded class (For each .class JVM will create objects of type Class in heap area). These class objects are responsible  for holding the  loaded .class file information.
+
+Usage of type Class
+
+Class class = Class.forName("SomeClass”); // asks JVM to load SomeClass and return its class Type object.
+
+// To get all the methods of SomeClass
+Method[] methods = class.getDeclaredMethods();
+
+// To get all the variables of SomeClass
+Field[] fields = class.getDeclaredFields(); 
+
+Linking - does 3 things - verification, preparation and resolution.
+	Verification - verifies if the .class file is fine to process, like no issues with the byte code if we run. (Done by byteCode verifier)
+
+	Preparation - memory is allocated to the class level static variables and they get initialized with their default values.(Original values initialization will be done 					later) 
+	Resolution - skip it
+
+Initialization -  Assign original values to the static variables and execute static block one by one.
+
+OOPS basics -
+Entity - Any idea or concept we want to manage in code. It has some properties and behaviors.
+Class - Blueprint of that entity how it should look like and what it should have inside
+Object - Actual instance of class which represents the entity
+OOPS pillars -
+Encapsulation - (Data hiding) Put the data members and methods in a class, make the data members private no direct access from outside class. Only the class methods can be access them by being called.
+Abstraction - (Logic/Implementation  Hiding) Can be achieved by many was like encapsulation, abstract classes, interfaces, inheritance.
+Polymorphism - 
+	Compile time (method overloading) - Multiple methods with same name but different signature(count or type of parameters), return type and access modifier does not matter. Why called compile time because when calling an overloaded method compiler maps the function if it really exists with the caller arguments.
+	Run time (method overriding) - Child class overrides parent method with same name, return type, parameters but access modifier can be changed but should not be weak. Example If parent has method protected, child cannot declare it default because it is less accessible than protected.
+One More way of defining OOP pillars -
+Abstraction is a principle which says any complex problem can be represented by a set of ideas and put in front of user in the most simplest way.
+Abstraction can be achieved by using other 3 pillars.
+Inheritance - child classes don’t know parent methods implementations
+Encapsulation - Hide/protect the members  of a class from outside words
+Polymorphism - Parent Reference does not need to worry which child class object is assigned to it.
+
+Good To Know - Abstract methods in interfaces are always public by default. You cannot give any other modifier. 
+
+
+The Golden Rules
+* Instance Methods care about what the object is (new Child()).
+* Variables and Static Methods care about what the variable type is (Parent obj).
+
+🏃 Instance Methods (Overriding)
+* Runs at runtime
+* Uses dynamic lookup
+* Checks actual object type
+* Supports @Override annotation [1]
+
+📦 Variables (Hiding)
+* Resolved at compile-time
+* Uses static lookup
+* Checks reference type
+* Keeps both versions in memory
+
+⚡ Static Methods (Hiding)
+* Belongs to class
+* Ignored by runtime objects
+* Replaced by compiler with ClassName.method()
+* Rejects @Override annotation
+
+Default Methods in Interfaces (From Java 8)
+Why? So that when we want to add a method in interface which we don’t want to be overriden by all of its already implemented classes.
+How it does not fall into diamond problem? If two interfaces have same default method then the implemented classes must override the method.
+Either give own implementation or call the interface method like Interface_Name.super.methodName().
+
+Java Locks
+
+1. The golden rules of locking
+* The lock is the key: Threads only block each other if they are trying to grab the exact same lock variable in memory.
+* Different locks = No blocking: If Thread 1 and Thread 2 are using different lock variables, they will run at the exact same millisecond.
+* Non-synchronized methods ignore locks: If a method does not have the synchronized keyword (or a lock.lock() statement), it doesn't need a key. It will walk right in and execute, even if another thread has locked the rest of the object.
+
+
+
+2. Object-level locks (Instance level)
+* What it is: One unique key per object instance (new MyClass()).
+* How to trigger it:
+    * Using the keyword: public synchronized void method() (non-static)
+    * Using explicit locks: private final ReentrantLock myLock = new ReentrantLock(); (non-static)
+* The behavior:
+    * It locks the entire object, not just the method.
+    * If Thread 1 is inside increment(), Thread 2 is blocked from entering decrement() on that same instance because Thread 1 took the object's only key.
+    * If you have two different objects (obj1 and obj2), they have two different keys. Threads will never block each other.
+
+
+
+3. Class-level locks (Global level)
+* What it is: Exactly one single key for the entire application, no matter how many objects you create.
+* How to trigger it:
+    * Using the keyword: public static synchronized void method()
+    * Using explicit locks: private static final ReentrantLock myLock = new ReentrantLock(); (Notice the static keyword!)
+* The behavior:
+    * It locks the entire class metadata globally.
+    * If Thread 1 calls a static synchronized method on obj1, and Thread 2 calls a static synchronized method on obj2, Thread 2 is blocked. They are both fighting for the single global class key.
+
+
+
+4. Synchronized vs ReentrantLock
+* Synchronized (Automatic):
+    * Built into the Java language.
+    * Automatically handles locking and unlocking.
+    * If your code crashes or throws an exception, Java safely unlocks it for you.
+* ReentrantLock (Manual Superpowers):
+    * An explicit utility class you must instantiate.
+    * You must use a finally block to call lock.unlock(). If you forget, your app freezes forever.
+    * Gives you advanced features like tryLock(timeout), allowing a thread to say: "I will try to grab this lock for 2 seconds, and if it's busy, I'll give up and do something else."
+
+
+
+5. The independence rule
+* Object keys and Class keys are totally separate: A class-level lock and an object-level lock do not know each other exist.
+* Thread 1 can hold the Class lock and Thread 2 can hold the Object lock on the exact same object at the exact same time without blocking each other.
+
+Comparable vs Comparator
+Comparable - Defines natural/default ordering, code stays inside class, implements compareTo method, only one type of ordering will be there
+Comparator - Defines custom ordering, codes stays outside class, implements compare method, ordering can be based on any number of attributes
+Using comparator chaining.
+
+
+Core concepts
+* Mutex: Short for Mutual Exclusion. It is an ownership lock used for exclusive access to ensure only one thread can access a resource at a time.
+* Semaphore: A signaling counter used for capacity control and coordination. [1, 2, 3, 4, 5]
+
+Structural differences
+* Permit count: A Mutex always has a capacity of exactly 1. A Semaphore can be initialized with 0, 1, or many permits.
+* Thread ownership: A Mutex tracks ownership; only the specific thread that locked it can unlock it. A Semaphore has no concept of ownership; any thread can release a permit at any time.
+* Core mechanisms: A Mutex focuses on mutual exclusion via lock() and unlock(). A Semaphore focuses on concurrency management via acquire() and release(). [1, 2, 3, 4, 5]
+
+When to use a mutex
+* Protecting shared state: Stopping multiple threads from writing to the same variables, lists, or database records simultaneously.
+* Critical sections: Ensuring a block of application code executes from start to finish by only one thread at a time.
+* Preventing race conditions: Safeguarding memory segments where interleaved thread execution would corrupt the data state. [1, 2, 3, 4, 5]
+
+When to use a semaphore
+* Limiting system capacity: Restricting concurrent access to a resource pool with a fixed size (e.g., capping active database connections at 10). [1, 2]
+* Cross-thread signaling: Halting Thread A at a specific execution point until Thread B completes a task and broadcasts a wake-up signal.
+* Producer-consumer pipelines: Tracking and balancing state boundaries, such as counting how many items are currently in an application buffer.
+
+The ownership trap (Interview tip)
+* Mutex validation: If Thread A locks a Mutex, and Thread B attempts to unlock it, the system will throw an exception or ignore the request. [1, 2, 3, 4]
+* Semaphore flexibility: If Thread A calls acquire() on an empty Semaphore and goes to sleep, Thread B can freely call release() to inject a brand-new permit and instantly wake Thread A up. [1]
+
+
+Core JVM memory structure
+* Heap space: The largest memory zone used to store all object instances and arrays created in your code. It is shared among all threads. [1, 2, 3]
+* Metaspace: Stores class metadata, method structures, static variables, and the runtime constant pool. It lives in native OS memory and replaces the old PermGen block. [1, 2, 3, 4, 5]
+* Thread stacks: Private memory blocks allocated exclusively to individual threads. Each thread gets its own stack to track active method calls and local variables. [1, 2, 3, 4, 5]
+* Code cache: A separate native memory region used by the Just-In-Time (JIT) compiler to compile and cache heavily executed Java bytecode into raw machine code. [1, 2, 3]
+
+
+
+Heap layout and generation rules
+* Young generation: The entry point where all newly created objects are initially allocated. It is split into Eden space, Survivor 0, and Survivor 1 spaces. [1, 2, 3, 4, 5]
+* Old generation: The destination where long-lived objects reside permanently. Objects are promoted here after surviving a specific number of garbage collection cycles. [1, 2, 3]
+* Minor GC: A fast, frequent garbage collection process that cleans out short-lived dead objects strictly inside the Young Generation. [1, 2, 3]
+* Major / Full GC: A slower, comprehensive cleanup process that pauses application threads to sweep through the Old Generation and optimize remaining memory space. [1, 2, 3, 4]
+
+
+
+Metaspace vs. PermGen (Evolution)
+* Java 7 and older (PermGen): Implemented the class metadata area inside the JVM heap with a fixed maximum size boundary. It regularly threw OutOfMemoryError: PermGen space if apps loaded too many dynamic classes. [1, 2, 3, 4]
+* Java 8 to present (Metaspace): Moves class metadata completely outside the JVM heap into native OS RAM. It scales its footprint dynamically by default based on available machine resources. [1, 2, 3, 4, 5]
+
+
+
+Thread stacks and native memory
+* 1:1 OS mapping: Standard platform threads match directly with operating system threads, meaning stack memory bypasses the heap boundaries entirely.
+* Memory footprint: Each platform thread requests a fixed chunk of native RAM (typically 1 MB by default) for its private execution stack.
+* Framework overhead: Large enterprise applications like Spring Boot automatically launch hundreds of concurrent worker threads, instantly eating up hundreds of megabytes of native RAM purely for thread stack allocations.
+
+
+
+Startup allocations and limits
+* Ergonomics defaults: If manual sizing flags are omitted, the JVM automatically provisions an initial heap size of 1/64th of total machine RAM and caps the max heap at 1/4th of total machine RAM.
+* Virtual reservation: The JVM immediately reserves its maximum allowed memory threshold inside virtual memory maps at boot, but physically commits actual physical RAM pages incrementally on demand.
+
+Generics introduced in JAVA 5.
+
+Why we need generics
+* Type safety: It catches type mismatches at compile-time rather than throwing a ClassCastException at runtime.
+* No casting: It eliminates the need for manual, cluttered type casting because the compiler knows exactly what type is being returned.
+* Code reusability: It allows you to write a single algorithm (like sorting or printing) that works seamlessly across different data types. [1, 2, 3, 4, 5]
+
+Static vs. non-static generics
+* Non-static (Instance): Uses the type parameter tied to the object instance. The class dictates what Tis when you use the new keyword.
+* Static (Class): Operates independently of any object. It cannot see the class-level T, so the method must declare its own independent <T> before the return type. [1, 2, 3, 4]
+
+1. Generics: Static vs. Non-Static
+* The Golden Rule: Class-level type parameters (e.g., public class Box<T>) belong exclusively to object instances. Static code executes independently of any object, meaning static methods cannot see class-level generics. [1, 2, 3]
+* Non-Static (Instance) Methods: Automatically inherit the <T> from the class definition. You do notneed to redeclare <T> before the return type.
+* Static Methods: Must be entirely self-contained. They must declare their own independent type variable <T> directly before the return type, even if the class name already has a <T> next to it. [1, 2, 3]
+* Syntax Side-by-Side:
+    * Non-Static: public void print(T item) { ... }
+    * Static: public static <T> void print(T item) { ... } [1]
+
+
+
+2. Generics: Named Parameter <T> vs. Wildcard <?>
+* The Conceptual Difference: T is a variable name used to reference or connect types. ? means "an unknown type" and is used when you do not need a name. [1, 2, 3]
+* Use <T> When You Need Connections: You must use T if you need to enforce that multiple method arguments are the exact same type, or if the method's return type must match the input type. [1]
+* Use <?> When You Need Flexibility: Use wildcards in method parameter lists to allow your methods to accept collections of different subclasses (e.g., passing a List<Sword> into a parameter expecting List<? extends Item>). [1]
+* The "Read-Only" Trap: A collection declared with a wildcard like List<? extends Item> becomes strictly read-only (you cannot append elements to it) because Java cannot guarantee the exact subclass type at runtime. A List<T> allows adding elements of type T. [1, 2, 3]
+* Illegal Wildcard Zones: You can never use the ? wildcard to define a class name (class Box<?> ❌) or to create a new object instance (new ArrayList<?>() ❌). [1]
+
+
+# JAVA CORE STUDY NOTES: THE DIAMOND PROBLEM & MULTIPLE INHERITANCE
+
+## 1. The Core Architecture Distinction
+*   **Classes (and Abstract Classes) = STATE**: They define the physical object layout on the JVM heap memory and execute object lifecycle initialization via constructors.
+*   **Interfaces = BEHAVIOR**: They define pure operational capabilities and contracts. They are completely stateless (no instance variables, no constructors).
+
+---
+
+## 2. Why Multiple Class Inheritance is BANNED (The Real Reasons)
+While textbook answers blame "method signature conflicts," the JVM actually blocks `class D extends B, C` due to two severe runtime failures:
+
+### A. The Multiple Inheritance of State (Memory Blueprint Collision)
+*   The JVM maps instance variables to fixed, hardcoded byte offsets in RAM.
+*   If `Class B` has `int score` and `Class C` has `int score`, `Class D` physically inherits both.
+*   Because they share the exact same variable name but live in different byte addresses on the heap, a runtime call like `this.score = 100;` becomes an ambiguous pointer. The JVM cannot safely resolve which byte offset to write to.
+
+### B. Overlapping Constructor Initialization (The Grandparent Problem)
+*   In a classic diamond structure (D extends B and C, which both extend A), calling `new D()` forces implicit `super()` constructor chaining.
+*   This triggers the grandparent constructor `A()` to run **twice** on the exact same object.
+*   **The Failures**: Running a constructor twice overwrites instance states, triggers duplicate logical side-effects, and leaks system resources (like sockets or file handlers opened in the constructor).
+
+---
+
+## 3. Why Multiple Interface Inheritance is ALLOWED
+*   **Stateless Nature**: Interfaces cannot possess instance variables. Any field declared in an interface is implicitly forced by the compiler to be a `public static final` global constant.
+*   **Pure Logic**: Java 8 default methods introduced code bodies to interfaces, but because they share pure behavior logic without adding any physical instance memory fields, there is never a memory blueprint crisis.
+*   **Deterministic Resolution**: If a naming conflict occurs between two default methods, it is easily resolved at compile-time by forcing the developer to write an explicit tie-breaker:
+    ```java
+    @Override
+    public void execute() {
+        InterfaceB.super.execute(); // Explicitly instructs the JVM which logic wins
+    }
+    ```
+
+---
+
+## 4. Senior Interview Summary Cheat Sheet
+*   **Class Multiple Inheritance** is banned because **State conflicts** (overlapping constructors and duplicate memory offsets) cannot be resolved by the JVM without adding complex pointer arithmetic that destroys runtime performance.
+*   **Interface Multiple Inheritance** is allowed because **Interfaces are Stateless**. Name conflicts between default methods are purely logical and are easily handled by standard syntax tie-breakers.
+
+## 5. Instance Variable Hiding vs. Method Overriding
+*   **Methods are Overridden (Dynamic Binding)**: The JVM determines which method to execute at *runtime* based on the actual object type on the heap.
+*   **Variables are Hidden (Static Binding)**: The compiler determines which variable to read at *compile-time* based entirely on the declared Reference Type.
+*   **Memory Footprint**: A subclass cannot overwrite a parent field. If a subclass declares a variable with the exact same name, the object allocates distinct memory slots for BOTH variables simultaneously. Accessing the variable via a Parent reference yields the parent's value, while a Child reference yields the child's value.
+
+# JAVA CORE STUDY NOTES: THREAD.SLEEP() VS OBJECT.WAIT()
+
+## 1. Core Technical Comparison Matrix
+
+| Feature | Thread.sleep() | Object.wait() |
+| :--- | :--- | :--- |
+| **Method Origin** | Static method in `java.lang.Thread` | Instance method in `java.lang.Object` |
+| **Lock Behavior** | **Holds the Lock** (Pessimistic) | **Releases the Lock** (Cooperative) |
+| **Context** | Can be executed anywhere | Must be inside a `synchronized` block |
+| **Wake Mechanic** | Automatically wakes when timer ends | Wakes via `notify()` / `notifyAll()` |
+| **Thread State** | Moves thread to `TIMED_WAITING` | Moves thread to `WAITING` |
+
+---
+
+## 2. Low-Level JVM Monitor Breakdown
+*   **Why wait() requires Synchronization**: When a thread calls `obj.wait()`, it is telling the JVM to put it into that specific object's internal **Wait Set**. To be added to the Wait Set, the thread must legally own the object's monitor lock first.
+*   **Why sleep() does not release locks**: `sleep()` is a pure OS-level instruction to the thread scheduler to stop giving CPU cycles to the thread. It has absolutely no awareness of Java's application-level synchronized blocks.
+
+---
+
+## 3. Senior Interview Verbal Blueprint
+"While both methods introduce a pause in thread execution, they serve entirely different concurrency patterns. 
+
+Thread.sleep() is a static utility that commands the current thread to halt execution for a set duration while strictly maintaining any monitor locks it holds. This can cause severe thread starvation if misused inside critical sections. 
+
+Object.wait() is an instance method used for inter-thread communication. It forces the thread to efficiently relinquish its exclusive monitor lock and enter the object's Wait Set. The thread remains blocked in a non-consuming state until a sibling thread changes the object state and invokes notify() or notifyAll() on that same monitor."
+
+## 6. Intrinsic vs. Extrinsic (Explicit) Locks in Simple Words
+*   **Intrinsic Locks (`synchronized`)**: 
+    *   Built naturally into every Java object's header.
+    *   Completely automated: locks upon entering a block and unlocks automatically upon leaving.
+    *   Strictly tied to `object.wait()` and `object.notify()` for thread coordination.
+*   **Extrinsic Locks (`ReentrantLock`)**:
+    *   Separate, external Java classes that must be explicitly instantiated.
+    *   Completely manual: the developer must explicitly call `.lock()` and `.unlock()` (typically inside a `finally` block).
+    *   Provides advanced features missing from synchronized blocks, such as non-blocking lock attempts (`tryLock()`) and fairness scheduling.
+    *   Uses `condition.await()` and `condition.signal()` instead of wait/notify.
+
+
+
+
+
