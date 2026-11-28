@@ -98,9 +98,5 @@ java Main
 
 This is primarily a personal learning repo, but suggestions and improvements are welcome. Open an issue or a pull request.
 
-## License
-
-MIT, see [LICENSE](LICENSE).
-
 ---
 ⭐ If you find this useful, consider starring the repo!
